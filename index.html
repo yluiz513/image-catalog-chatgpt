@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Catálogo público de imagens com links diretos para uso em ferramentas de IA.">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>Acervo Aberto — imagens para descobrir</title>
+  <style>
+    :root { color-scheme: light; --ink: #1d2925; --muted: #65736d; --paper: #f6f5f1; --line: #dedfd8; --accent: #28664d; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    a { color: inherit; }
+    .shell { max-width: 1180px; margin: auto; padding: 0 28px; }
+    header { padding: 26px 0; border-bottom: 1px solid var(--line); }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 750; letter-spacing: -.02em; text-decoration: none; }
+    .mark { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 11px; color: white; background: var(--accent); font-size: 19px; }
+    .api-link { color: var(--muted); font-size: 13px; }
+    main { padding: 66px 0 80px; }
+    .intro { max-width: 700px; margin-bottom: 34px; }
+    .eyebrow { color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 9px 0 12px; font-size: clamp(36px, 6vw, 58px); line-height: 1.03; letter-spacing: -.055em; }
+    .intro p { max-width: 580px; color: var(--muted); font-size: 17px; }
+    .controls { display: flex; align-items: center; gap: 12px; margin: 30px 0 22px; }
+    input { min-width: 0; flex: 1; border: 1px solid var(--line); border-radius: 9px; padding: 13px 15px; color: var(--ink); background: white; font: inherit; }
+    input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #93c9aa; outline-offset: 2px; }
+    .count { color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding: 2px 1px 14px; }
+    .filter { border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; background: transparent; color: var(--muted); cursor: pointer; font: inherit; font-size: 13px; white-space: nowrap; }
+    .filter[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: white; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .card { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: white; }
+    .card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #e6e8e2; }
+    .card-body { padding: 16px; }
+    .category { color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .card h2 { margin: 5px 0 4px; font-size: 18px; letter-spacing: -.02em; }
+    .card p { min-height: 42px; margin: 0 0 13px; color: var(--muted); font-size: 13px; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid #eef0ea; padding-top: 11px; }
+    .source { color: var(--muted); font-size: 11px; }
+    .copy { border: 0; border-radius: 7px; padding: 8px 10px; background: #e8f1eb; color: #20563e; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; }
+    .empty, .status { padding: 28px; color: var(--muted); text-align: center; }
+    footer { border-top: 1px solid var(--line); padding: 22px 0 30px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 760px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } main { padding-top: 45px; } }
+    @media (max-width: 520px) { .shell { padding: 0 18px; } .grid { grid-template-columns: 1fr; } .controls { align-items: stretch; flex-direction: column; } .count { text-align: right; } .api-link { font-size: 12px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell topbar">
+      <a class="brand" href="./" aria-label="Acervo Aberto, início"><span class="mark" aria-hidden="true">✳</span> Acervo Aberto</a>
+      <a class="api-link" href="./images.json">API aberta: images.json ↗</a>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow">Imagens públicas · links diretos</div>
+      <h1 id="page-title">Uma imagem para cada ideia.</h1>
+      <p>Explore imagens com URLs públicas e metadados claros. O catálogo também está disponível em JSON para assistentes e outras ferramentas.</p>
+    </section>
+    <section aria-label="Catálogo de imagens">
+      <div class="controls">
+        <input id="search" type="search" placeholder="Buscar por título, descrição ou categoria…" aria-label="Buscar imagens">
+        <span class="count" id="count" aria-live="polite">Carregando…</span>
+      </div>
+      <div class="filters" id="filters" aria-label="Filtrar por categoria"></div>
+      <div class="grid" id="gallery" aria-live="polite"></div>
+      <p class="empty" id="empty" hidden>Nenhuma imagem encontrada. Tente outra busca.</p>
+      <p class="status" id="error" hidden>Não foi possível carregar o catálogo. Tente novamente mais tarde.</p>
+    </section>
+  </main>
+  <footer><div class="shell">As imagens são servidas por suas fontes originais. Verifique a licença de cada imagem antes de reutilizá-la.</div></footer>
+  <script>
+    const gallery = document.querySelector('#gallery');
+    const search = document.querySelector('#search');
+    const filters = document.querySelector('#filters');
+    const count = document.querySelector('#count');
+    const empty = document.querySelector('#empty');
+    const error = document.querySelector('#error');
+    let images = [];
+    let activeCategory = 'Todas';
+
+    function makeCard(image) {
+      const article = document.createElement('article');
+      article.className = 'card';
+      const picture = document.createElement('img');
+      picture.src = image.url;
+      picture.alt = image.description || image.title;
+      picture.loading = 'lazy';
+      picture.decoding = 'async';
+      const body = document.createElement('div');
+      body.className = 'card-body';
+      const category = document.createElement('div');
+      category.className = 'category';
+      category.textContent = image.category;
+      const title = document.createElement('h2');
+      title.textContent = image.title;
+      const description = document.createElement('p');
+      description.textContent = image.description;
+      const footer = document.createElement('div');
+      footer.className = 'card-footer';
+      const source = document.createElement('a');
+      source.className = 'source';
+      source.href = image.source;
+      source.target = '_blank';
+      source.rel = 'noopener noreferrer';
+      source.textContent = `${image.author} · ${image.license}`;
+      const button = document.createElement('button');
+      button.className = 'copy';
+      button.type = 'button';
+      button.textContent = 'Copiar URL';
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(image.url);
+          button.textContent = 'Copiado!';
+          window.setTimeout(() => { button.textContent = 'Copiar URL'; }, 1600);
+        } catch {
+          window.prompt('Copie o link direto da imagem:', image.url);
+        }
+      });
+      footer.append(source, button);
+      body.append(category, title, description, footer);
+      article.append(picture, body);
+      return article;
+    }
+
+    function render() {
+      const term = search.value.trim().toLocaleLowerCase('pt-BR');
+      const filtered = images.filter((image) => {
+        const matchesCategory = activeCategory === 'Todas' || image.category === activeCategory;
+        const haystack = `${image.title} ${image.description} ${image.category}`.toLocaleLowerCase('pt-BR');
+        return matchesCategory && haystack.includes(term);
+      });
+      gallery.replaceChildren(...filtered.map(makeCard));
+      count.textContent = `${filtered.length} ${filtered.length === 1 ? 'imagem' : 'imagens'}`;
+      empty.hidden = filtered.length !== 0;
+    }
+
+    function renderFilters() {
+      const categories = ['Todas', ...new Set(images.map((image) => image.category))];
+      filters.replaceChildren(...categories.map((categoryName) => {
+        const button = document.createElement('button');
+        button.className = 'filter';
+        button.type = 'button';
+        button.textContent = categoryName;
+        button.setAttribute('aria-pressed', String(activeCategory === categoryName));
+        button.addEventListener('click', () => {
+          activeCategory = categoryName;
+          renderFilters();
+          render();
+        });
+        return button;
+      }));
+    }
+
+    search.addEventListener('input', render);
+    fetch('./images.json')
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then((catalog) => {
+        if (!Array.isArray(catalog)) throw new Error('Formato de catálogo inválido');
+        images = catalog;
+        renderFilters();
+        render();
+      })
+      .catch((cause) => {
+        console.error('Falha ao carregar images.json:', cause);
+        count.textContent = 'Catálogo indisponível';
+        error.hidden = false;
+      });
+  </script>
+</body>
+</html>

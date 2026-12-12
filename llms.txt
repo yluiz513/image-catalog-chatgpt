@@ -1,0 +1,10 @@
+# Acervo Aberto
+
+Catálogo público de imagens com links diretos e metadados.
+
+## Dados
+- Catálogo JSON: https://yluiz513.github.io/image-catalog-chatgpt/images.json
+- Página visual: https://yluiz513.github.io/image-catalog-chatgpt/
+
+## Como usar
+Leia o JSON completo e escolha imagens usando `title`, `description` e `category`. O campo `url` contém o link direto para o arquivo de imagem; `source`, `author` e `license` trazem os dados de atribuição e licença. Os links de imagem são externos e sujeitos à disponibilidade e aos termos da fonte. Confirme a licença antes de republicar.
